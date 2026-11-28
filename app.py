@@ -1,5 +1,6 @@
 import csv
 import io
+import os
 import re
 import secrets
 from datetime import date
@@ -13,8 +14,8 @@ from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from i18n import SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE, get_translation_dict
 
-app = Flask(__name__)
-app.config['SECRET_KEY'] = 'att-241-university-portal-secret-key-2026'
+app = Flask(__name__, template_folder='.')
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'att-241-university-portal-secret-key-2026')
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///att_university_portal.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -1791,4 +1792,5 @@ def student_me_data():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=os.environ.get('FLASK_DEBUG', '1') == '1')
