@@ -453,8 +453,17 @@ EXACT_5_SUBJECTS = [
         'name_uz_cyrl': 'Операцион тизимлар',
         'name_ru': 'Операционные системы',
         'name_en': 'Operating Systems',
-        'lecture_teacher': "O'qituvchi",
-        'practical_teacher': "O'qituvchi",
+        'lecture_teacher': 'Bazarbayev Murat',
+        'practical_teacher': 'Eshchanov Temur',
+    },
+    {
+        'code': 'ATT-106',
+        'name_uz': "Ma'rifat darsi",
+        'name_uz_cyrl': 'Маърифат дарси',
+        'name_ru': 'Урок просвещения',
+        'name_en': 'Enlightenment Lesson',
+        'lecture_teacher': 'Atadjanov Qadambay',
+        'practical_teacher': 'Atadjanov Qadambay',
     },
 ]
 
@@ -610,6 +619,8 @@ def initialize_and_seed_db():
         ('Raximbayev Musobek', 'Raximbayev Musobek', 'raximbayev@university.uz'),
         ('Bazarbayev Murat', 'Bazarbayev Murat', 'bazarbayev@university.uz'),
         ('Abdullayev Abdulla', 'Abdullayev Abdulla', 'abdullayev@university.uz'),
+        ('Eshchanov Temur', 'Eshchanov Temur', 'eshchanov@university.uz'),
+        ('Atadjanov Qadambay', 'Atadjanov Qadambay', 'atadjanov@university.uz'),
         ("O'qituvchi", "O'qituvchi", 'oqituvchi@university.uz'),
     ]
 
@@ -655,6 +666,10 @@ def initialize_and_seed_db():
             s.name_uz_cyrl = s.name_uz_cyrl or item['name_uz_cyrl']
             s.name_ru = s.name_ru or item['name_ru']
             s.name_en = s.name_en or item['name_en']
+            if s.lecture_teacher == "O'qituvchi" and item['lecture_teacher'] != "O'qituvchi":
+                s.lecture_teacher = item['lecture_teacher']
+            if s.practical_teacher == "O'qituvchi" and item['practical_teacher'] != "O'qituvchi":
+                s.practical_teacher = item['practical_teacher']
     db.session.commit()
 
     for s in Subject.query.all():
