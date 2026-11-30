@@ -90,17 +90,55 @@ def validate_password(password: str):
     return True, None
 
 
+def normalize_login_identity(value: str) -> str:
+    """Normalize name/login for case-insensitive, whitespace- and apostrophe-tolerant matching."""
+    if not value:
+        return ''
+    cleaned = value.replace('‘', "'").replace('’', "'").replace('ʼ', "'").replace('`', "'")
+    return ' '.join(cleaned.strip().split()).lower()
+
+
+def find_user_for_login(identifier: str):
+    """
+    Find a user by username or full name (case-insensitive, supports both
+    'Ism Familiya' and 'Familiya Ism' word order).
+    """
+    raw = (identifier or '').strip()
+    if not raw:
+        return None
+
+    user = User.query.filter_by(username=raw).first()
+    if user:
+        return user
+
+    norm = normalize_login_identity(raw)
+    if not norm:
+        return None
+
+    norm_parts = norm.split()
+    reversed_norm = f"{norm_parts[1]} {norm_parts[0]}" if len(norm_parts) == 2 else None
+
+    users = User.query.all()
+    # 1. Exact normalized match on username or full_name
+    for u in users:
+        if normalize_login_identity(u.username) == norm or normalize_login_identity(u.full_name) == norm:
+            return u
+
+    # 2. Reversed word-order match ('Ism Familiya' <-> 'Familiya Ism')
+    if reversed_norm:
+        for u in users:
+            if normalize_login_identity(u.full_name) == reversed_norm or normalize_login_identity(u.username) == reversed_norm:
+                return u
+
+    return None
+
+
 def format_teacher_username(full_name: str, provided_username: str = '') -> str:
     """
-    Format teacher username using [lastname]_oqituvchi_davomat
-    (e.g., 'Ramanov Muhiddin' -> 'ramanov_oqituvchi_davomat').
+    Format teacher login using their full name (Ism Familiya).
     """
-    if provided_username and provided_username.endswith('_oqituvchi_davomat'):
-        return provided_username.lower()
-
-    parts = re.findall(r'[A-Za-z]+', full_name or '')
-    lastname = parts[0].lower() if parts else 'ustoz'
-    return f"{lastname}_oqituvchi_davomat"
+    base = (provided_username or full_name or '').strip()
+    return ' '.join(base.split())
 
 
 # ==================== MANY-TO-MANY (N:M) ASSOCIATION TABLES ==================== #
@@ -463,15 +501,15 @@ def translate_schedule_subject_name(raw_name: str) -> str:
 
 # Cleaned Student List for ATT-241 (ONLY Last Name and First Name, excluding RO'ZIBOYEVA MARJONA)
 CLEANED_ATT241_STUDENTS = [
-    ('otaxonov_att241', 'OTAXONOV DILSHODBEK', 'otaxonov@att241.uz'),
-    ('qutlimuratov_att241', 'QUTLIMURATOV ALISHER', 'qutlimuratov@att241.uz'),
-    ('rajabov_eldor_att241', 'RAJABOV ELDOR', 'rajabov.e@att241.uz'),
-    ('rajabov_temur_att241', 'RAJABOV TEMUR', 'rajabov.t@att241.uz'),
-    ('safarboyev_att241', 'SAFARBOYEV ASADBEK', 'safarboyev@att241.uz'),
-    ('sermaxanov_att241', 'SERMAXANOV RUSLAN', 'sermaxanov@att241.uz'),
-    ('shirinov_att241', 'SHIRINOV SUHROBBEK', 'shirinov@att241.uz'),
-    ('soatboyev_att241', 'SOATBOYEV ASADBEK', 'soatboyev@att241.uz'),
-    ('xudoyberganov_att241', 'XUDOYBERGANOV SATIMBOY', 'xudoyberganov@att241.uz'),
+    ('Otaxonov Dilshodbek', 'OTAXONOV DILSHODBEK', 'otaxonov@att241.uz'),
+    ('Qutlimuratov Alisher', 'QUTLIMURATOV ALISHER', 'qutlimuratov@att241.uz'),
+    ('Rajabov Eldor', 'RAJABOV ELDOR', 'rajabov.e@att241.uz'),
+    ('Rajabov Temur', 'RAJABOV TEMUR', 'rajabov.t@att241.uz'),
+    ('Safarboyev Asadbek', 'SAFARBOYEV ASADBEK', 'safarboyev@att241.uz'),
+    ('Sermaxanov Ruslan', 'SERMAXANOV RUSLAN', 'sermaxanov@att241.uz'),
+    ('Shirinov Suhrobbek', 'SHIRINOV SUHROBBEK', 'shirinov@att241.uz'),
+    ('Soatboyev Asadbek', 'SOATBOYEV ASADBEK', 'soatboyev@att241.uz'),
+    ('Xudoyberganov Satimboy', 'XUDOYBERGANOV SATIMBOY', 'xudoyberganov@att241.uz'),
 ]
 
 # Exact Weekly Schedule for ATT-241
@@ -565,14 +603,14 @@ def initialize_and_seed_db():
         db.session.add(admin_user)
         db.session.commit()
 
-    # 1. Seed Teachers with [lastname]_oqituvchi_davomat and password '123abc!'
+    # 1. Seed Teachers with their full name (Ism Familiya) as login and default password '123abc!'
     teachers_seed = [
-        ('ramanov_oqituvchi_davomat', 'Ramanov Muhiddin', 'ramanov@university.uz'),
-        ('allashkurov_oqituvchi_davomat', 'Allashkurov Dilshod', 'allashkurov@university.uz'),
-        ('raximbayev_oqituvchi_davomat', 'Raximbayev Musobek', 'raximbayev@university.uz'),
-        ('bazarbayev_oqituvchi_davomat', 'Bazarbayev Murat', 'bazarbayev@university.uz'),
-        ('abdullayev_oqituvchi_davomat', 'Abdullayev Abdulla', 'abdullayev@university.uz'),
-        ('oqituvchi_oqituvchi_davomat', "O'qituvchi", 'oqituvchi@university.uz'),
+        ('Ramanov Muhiddin', 'Ramanov Muhiddin', 'ramanov@university.uz'),
+        ('Allashkurov Dilshod', 'Allashkurov Dilshod', 'allashkurov@university.uz'),
+        ('Raximbayev Musobek', 'Raximbayev Musobek', 'raximbayev@university.uz'),
+        ('Bazarbayev Murat', 'Bazarbayev Murat', 'bazarbayev@university.uz'),
+        ('Abdullayev Abdulla', 'Abdullayev Abdulla', 'abdullayev@university.uz'),
+        ("O'qituvchi", "O'qituvchi", 'oqituvchi@university.uz'),
     ]
 
     for uname, fname, email in teachers_seed:
@@ -582,11 +620,16 @@ def initialize_and_seed_db():
             if t_by_email:
                 t_by_email.username = uname
                 t_by_email.full_name = fname
-                t_by_email.set_password('123abc!')
             else:
                 t = User(username=uname, full_name=fname, role='teacher', group_name=None, email=email)
                 t.set_password('123abc!')
                 db.session.add(t)
+
+    # Migrate any other legacy teacher usernames ending with '_oqituvchi_davomat' to their full name
+    for legacy_t in User.query.filter(User.role == 'teacher', User.username.like('%_oqituvchi_davomat')).all():
+        clean_name = ' '.join((legacy_t.full_name or '').split())
+        if clean_name and not User.query.filter(User.username == clean_name, User.id != legacy_t.id).first():
+            legacy_t.username = clean_name
     db.session.commit()
 
     # 2. Seed or update the 5 subjects with 4-language translations and sync N:M relationships
@@ -643,6 +686,13 @@ def initialize_and_seed_db():
             )
             st.set_password('abc123!')
             db.session.add(st)
+        db.session.commit()
+    else:
+        # Migrate legacy student usernames ending with '_att241' to their full name
+        for legacy_s in User.query.filter(User.role == 'student', User.username.like('%_att241')).all():
+            clean_name = ' '.join((legacy_s.full_name or '').split()).title()
+            if clean_name and not User.query.filter(User.username == clean_name, User.id != legacy_s.id).first():
+                legacy_s.username = clean_name
         db.session.commit()
 
     # 4. Seed the exact Weekly Schedule (Dars Jadvali) for ATT-241
@@ -824,7 +874,7 @@ def login_page():
     username = (data.get('username') or '').strip()
     password = data.get('password') or ''
 
-    user = User.query.filter_by(username=username).first()
+    user = find_user_for_login(username)
     # Security UX: Whether username doesn't exist OR password is wrong, return ONE generic message:
     # "Login yoki parol xato"
     if not user or not user.check_password(password):
@@ -869,28 +919,26 @@ def register_page():
     email = (data.get('email') or '').strip() or None
 
     if not full_name or not password:
-        err = "Barcha majburiy maydonlarni (F.I.Sh, Username, Parol) to'ldiring!"
+        err = "Barcha majburiy maydonlarni (Ism Familiya va Parol) to'ldiring!"
         return (jsonify({'error': err}), 400) if request.is_json else render_template('register.html', error=err, default_group=DEFAULT_GROUP, major_name=MAJOR_NAME)
 
     if role not in ('teacher', 'student'):
         err = "Rol faqat 'teacher' yoki 'student' bo'lishi kerak!"
         return (jsonify({'error': err}), 400) if request.is_json else render_template('register.html', error=err, default_group=DEFAULT_GROUP, major_name=MAJOR_NAME)
 
-    if role == 'teacher':
-        username = format_teacher_username(full_name, raw_username)
-    else:
-        username = raw_username
+    full_name = ' '.join(full_name.split())
+    username = ' '.join((raw_username or full_name).split())
 
     if not username:
-        err = "Username kiritilishi shart!"
+        err = "Ism va familiya (Login) kiritilishi shart!"
         return (jsonify({'error': err}), 400) if request.is_json else render_template('register.html', error=err, default_group=DEFAULT_GROUP, major_name=MAJOR_NAME)
 
     is_valid_pw, pw_error = validate_password(password)
     if not is_valid_pw:
         return (jsonify({'error': pw_error}), 400) if request.is_json else render_template('register.html', error=pw_error, default_group=DEFAULT_GROUP, major_name=MAJOR_NAME)
 
-    if User.query.filter_by(username=username).first():
-        err = f"'{username}' username allaqachon band! Boshqa username tanlang yoki login qiling."
+    if find_user_for_login(username):
+        err = f"'{username}' login allaqachon band! Boshqa ism-familiya kiriting yoki tizimga kiring."
         return (jsonify({'error': err}), 400) if request.is_json else render_template('register.html', error=err, default_group=DEFAULT_GROUP, major_name=MAJOR_NAME)
 
     if email and User.query.filter_by(email=email).first():
@@ -1092,9 +1140,9 @@ def admin_create_teacher():
     if not full_name:
         return jsonify({'error': "O'qituvchi F.I.Sh kiritilishi shart!"}), 400
 
-    username = format_teacher_username(full_name, raw_username) if not raw_username else raw_username
-    if User.query.filter_by(username=username).first():
-        return jsonify({'error': f"'{username}' username allaqachon mavjud!"}), 400
+    username = ' '.join((raw_username or full_name).split())
+    if find_user_for_login(username):
+        return jsonify({'error': f"'{username}' login allaqachon mavjud!"}), 400
 
     teacher = User(
         username=username,
@@ -1153,17 +1201,18 @@ def admin_modify_teacher(user_id):
 @login_required(role=('admin', 'teacher'))
 def admin_create_student():
     data = request.get_json()
-    full_name = (data.get('full_name') or '').strip().upper()
-    username = (data.get('username') or '').strip()
+    raw_full_name = ' '.join((data.get('full_name') or '').strip().split())
+    full_name = raw_full_name.upper()
+    username = ' '.join((data.get('username') or raw_full_name).strip().split())
     password = (data.get('password') or 'abc123!').strip() or 'abc123!'
     group_name = (data.get('group_name') or DEFAULT_GROUP).strip() or DEFAULT_GROUP
     email = (data.get('email') or '').strip() or None
 
     if not full_name or not username:
-        return jsonify({'error': "F.I.Sh va Username kiritilishi shart!"}), 400
+        return jsonify({'error': "Ism familiya kiritilishi shart!"}), 400
 
-    if User.query.filter_by(username=username).first():
-        return jsonify({'error': f"'{username}' username allaqachon band!"}), 400
+    if find_user_for_login(username):
+        return jsonify({'error': f"'{username}' login allaqachon band!"}), 400
 
     # Ensure group exists in Group table
     if not Group.query.filter_by(name=group_name).first():
@@ -1392,14 +1441,15 @@ def handle_students():
         return jsonify(result), 200
 
     data = request.get_json()
-    full_name = (data.get('full_name') or '').strip().upper()
-    username = (data.get('username') or '').strip()
+    raw_full_name = ' '.join((data.get('full_name') or '').strip().split())
+    full_name = raw_full_name.upper()
+    username = ' '.join((data.get('username') or raw_full_name).strip().split())
     password = (data.get('password') or 'abc123!').strip()
     group_name = (data.get('group_name') or DEFAULT_GROUP).strip() or DEFAULT_GROUP
     email = (data.get('email') or '').strip() or None
 
     if not full_name or not username or not password:
-        return jsonify({'error': "F.I.Sh, Username va Parol kiritilishi shart!"}), 400
+        return jsonify({'error': "Ism familiya va Parol kiritilishi shart!"}), 400
 
     if "RO'ZIBOYEVA MARJONA" in full_name:
         return jsonify({'error': "Ushbu talaba ro'yxatdan chiqarilgan!"}), 400
@@ -1409,8 +1459,8 @@ def handle_students():
         if not is_valid_pw:
             return jsonify({'error': pw_error}), 400
 
-    if User.query.filter_by(username=username).first():
-        return jsonify({'error': "Ushbu username band!"}), 400
+    if find_user_for_login(username):
+        return jsonify({'error': "Ushbu login allaqachon band!"}), 400
 
     new_student = User(
         username=username,
@@ -1608,7 +1658,8 @@ def qr_checkin_page(token):
         if student_id:
             student = User.query.filter_by(id=student_id, role='student').first()
         elif username:
-            student = User.query.filter_by(username=username, role='student').first()
+            found_user = find_user_for_login(username)
+            student = found_user if (found_user and found_user.role == 'student') else None
         elif session.get('role') == 'student':
             student = User.query.get(session['user_id'])
 

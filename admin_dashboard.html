@@ -473,7 +473,7 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold small">{{ t.col_username }} *</label>
-                    <input type="text" id="teacherUsername" class="form-control" placeholder="ramanov_oqituvchi_davomat" required>
+                    <input type="text" id="teacherUsername" class="form-control" placeholder="Ramanov Muhiddin" required>
                 </div>
                 <div class="mb-3" id="teacherPasswordRow">
                     <label class="form-label fw-semibold small">{{ t.initial_password_label }} *</label>
@@ -513,7 +513,7 @@
                 <div class="row g-2 mb-3">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">{{ t.col_username }} *</label>
-                        <input type="text" id="studentUsername" class="form-control" placeholder="otaxonov_att241" required>
+                        <input type="text" id="studentUsername" class="form-control" placeholder="Otaxonov Dilshodbek" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">{{ t.col_group }} *</label>
@@ -877,9 +877,14 @@
     document.getElementById('teacherFullName').addEventListener('input', (e) => {
         const idVal = document.getElementById('teacherIdInput').value;
         if (!idVal) {
-            const words = (e.target.value || '').match(/[A-Za-z]+/g);
-            const lastname = words && words.length > 0 ? words[0].toLowerCase() : 'ustoz';
-            document.getElementById('teacherUsername').value = `${lastname}_oqituvchi_davomat`;
+            document.getElementById('teacherUsername').value = (e.target.value || '').trim();
+        }
+    });
+
+    document.getElementById('studentFullName').addEventListener('input', (e) => {
+        const idVal = document.getElementById('studentIdInput').value;
+        if (!idVal) {
+            document.getElementById('studentUsername').value = (e.target.value || '').trim();
         }
     });
 

@@ -47,7 +47,7 @@ TRANSLATIONS = {
         # Login & Auth
         'login_title': "Tizimga kirish",
         'login_subtitle': "O'qituvchi, Talaba yoki Admin kabinetiga kirish uchun ma'lumotlaringizni kiriting",
-        'username_label': "Foydalanuvchi nomi (Login)",
+        'username_label': "Ism va familiya (Login)",
         'password_label': "Parol",
         'login_btn': "Kirish",
         'login_error': "Login yoki parol xato",
@@ -207,7 +207,7 @@ TRANSLATIONS = {
         # Login & Auth
         'login_title': "Тизимга кириш",
         'login_subtitle': "Ўқитувчи, Талаба ёки Админ кабинетига кириш учун маълумотларингизни киритинг",
-        'username_label': "Фойдаланувчи номи (Логин)",
+        'username_label': "Исм ва фамилия (Логин)",
         'password_label': "Парол",
         'login_btn': "Кириш",
         'login_error': "Login yoki parol xato (Логин ёки парол хато)",
@@ -367,7 +367,7 @@ TRANSLATIONS = {
         # Login & Auth
         'login_title': "Вход в систему",
         'login_subtitle': "Введите учетные данные для входа в кабинет Преподавателя, Студента или Админа",
-        'username_label': "Имя пользователя (Логин)",
+        'username_label': "Имя и фамилия (Логин)",
         'password_label': "Пароль",
         'login_btn': "Войти",
         'login_error': "Login yoki parol xato (Неверный логин или пароль)",
@@ -527,7 +527,7 @@ TRANSLATIONS = {
         # Login & Auth
         'login_title': "Sign In",
         'login_subtitle': "Enter your credentials to access the Teacher, Student, or Admin dashboard",
-        'username_label': "Username",
+        'username_label': "Full Name (Login)",
         'password_label': "Password",
         'login_btn': "Login",
         'login_error': "Login yoki parol xato (Invalid username or password)",

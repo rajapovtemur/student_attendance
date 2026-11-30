@@ -70,7 +70,7 @@
             <h3 class="fw-bold mb-2">Yangi Hisob Yaratish</h3>
             <div class="badge bg-info text-dark mb-3">Yo'nalish: Axborot tizimlari va texnologiyalari</div>
             <p class="text-white-50 mb-4 small">
-                O'qituvchilar uchun username avtomatik ravishda <code>[familiya]_oqituvchi_davomat</code> formatida shakllantiriladi.
+                O'qituvchilar va talabalar tizimga o'z <strong>ism va familiyalari</strong> bilan kiradilar.
             </p>
             <div class="p-3 rounded-3 bg-white bg-opacity-10 small">
                 <div class="fw-bold mb-2"><i class="bi bi-shield-check text-info me-1"></i> Qat'iy parol talablari:</div>
@@ -124,7 +124,7 @@
         <form id="registerForm" method="POST" action="/register" novalidate>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold small text-secondary">To'liq F.I.Sh <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold small text-secondary">Ism va Familiya <span class="text-danger">*</span></label>
                     <input type="text" name="full_name" id="fullName" list="teacherNamesList" class="form-control" placeholder="Masalan: Ramanov Muhiddin" required>
                     <datalist id="teacherNamesList">
                         <option value="Ramanov Muhiddin">
@@ -145,13 +145,13 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label fw-semibold small text-secondary">Username (Login) <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold small text-secondary">Login (Ism va Familiya) <span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light">@</span>
-                        <input type="text" name="username" id="username" class="form-control" placeholder="vali_att241" required>
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input type="text" name="username" id="username" class="form-control" placeholder="Masalan: Rajabov Temur" required>
                     </div>
-                    <small class="text-primary d-none" id="teacherUsernameHint" style="font-size: 0.74rem;">
-                        Format: <code>[familiya]_oqituvchi_davomat</code>
+                    <small class="text-muted" id="teacherUsernameHint" style="font-size: 0.74rem;">
+                        Kirishda ism va familiyangiz login sifatida ishlatiladi
                     </small>
                 </div>
 
@@ -216,32 +216,23 @@
     const registerForm = document.getElementById('registerForm');
     const alertContainer = document.getElementById('alertContainer');
 
-    function updateTeacherUsernameIfApplicable() {
-        if (roleSelect.value === 'teacher') {
-            const words = (fullNameInput.value || '').match(/[A-Za-z]+/g);
-            const lastname = words && words.length > 0 ? words[0].toLowerCase() : 'ustoz';
-            usernameInput.value = `${lastname}_oqituvchi_davomat`;
-        }
+    function syncLoginWithFullName() {
+        usernameInput.value = fullNameInput.value.trim();
     }
 
     roleSelect.addEventListener('change', () => {
         if (roleSelect.value === 'teacher') {
             groupWrapper.classList.add('d-none');
             groupInput.removeAttribute('required');
-            teacherUsernameHint.classList.remove('d-none');
-            updateTeacherUsernameIfApplicable();
         } else {
             groupWrapper.classList.remove('d-none');
             groupInput.setAttribute('required', 'required');
-            teacherUsernameHint.classList.add('d-none');
             if (!groupInput.value) groupInput.value = 'ATT-241';
-            if (usernameInput.value.endsWith('_oqituvchi_davomat')) {
-                usernameInput.value = '';
-            }
         }
+        syncLoginWithFullName();
     });
 
-    fullNameInput.addEventListener('input', updateTeacherUsernameIfApplicable);
+    fullNameInput.addEventListener('input', syncLoginWithFullName);
 
     document.getElementById('togglePwBtn').addEventListener('click', () => {
         const isPw = passwordInput.type === 'password';

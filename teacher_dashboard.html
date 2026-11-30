@@ -664,8 +664,8 @@
                 </div>
                 <div class="row g-2 mb-3">
                     <div class="col-md-6">
-                        <label class="form-label">Username (Login) <span class="text-danger">*</span></label>
-                        <input type="text" id="newStudentUsername" class="form-control" placeholder="jasur_att241" required>
+                        <label class="form-label">Login (Ism Familiya) <span class="text-danger">*</span></label>
+                        <input type="text" id="newStudentUsername" class="form-control" placeholder="Karimov Jasur" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Parol <span class="text-danger">*</span></label>
@@ -1266,6 +1266,10 @@
         } else {
             showToast(data.error || "Xatolik", "danger");
         }
+    });
+
+    document.getElementById('newStudentName').addEventListener('input', (e) => {
+        document.getElementById('newStudentUsername').value = (e.target.value || '').trim();
     });
 
     document.getElementById('addStudentForm').addEventListener('submit', async (e) => {
