@@ -300,13 +300,22 @@ class Subject(db.Model):
         return self.get_localized_name()
 
     def to_dict(self, current_teacher_name=None):
-        allowed_types = ["Ma'ruza", "Amaliy"]
+        has_lecture = bool((self.lecture_teacher or '').strip())
+        has_practical = bool((self.practical_teacher or '').strip())
+        allowed_types = []
+        if has_lecture:
+            allowed_types.append("Ma'ruza")
+        if has_practical:
+            allowed_types.append("Amaliy")
+        if not allowed_types:
+            allowed_types = ["Ma'ruza", "Amaliy"]
+
         if current_teacher_name:
             t_norm = current_teacher_name.strip().lower()
             types = []
-            if self.lecture_teacher.strip().lower() == t_norm:
+            if has_lecture and self.lecture_teacher.strip().lower() == t_norm:
                 types.append("Ma'ruza")
-            if self.practical_teacher.strip().lower() == t_norm:
+            if has_practical and self.practical_teacher.strip().lower() == t_norm:
                 types.append("Amaliy")
             if types:
                 allowed_types = types
@@ -463,7 +472,7 @@ EXACT_5_SUBJECTS = [
         'name_ru': 'Урок просвещения',
         'name_en': 'Enlightenment Lesson',
         'lecture_teacher': 'Atadjanov Qadambay',
-        'practical_teacher': 'Atadjanov Qadambay',
+        'practical_teacher': '',
     },
 ]
 
@@ -670,6 +679,8 @@ def initialize_and_seed_db():
                 s.lecture_teacher = item['lecture_teacher']
             if s.practical_teacher == "O'qituvchi" and item['practical_teacher'] != "O'qituvchi":
                 s.practical_teacher = item['practical_teacher']
+            if s.code == 'ATT-106' and s.practical_teacher:
+                s.practical_teacher = ''
     db.session.commit()
 
     for s in Subject.query.all():

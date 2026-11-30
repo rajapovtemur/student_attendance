@@ -866,12 +866,20 @@
         const subj = allSubjects.find(s => s.id === subjId);
         if (!subj) return;
 
-        if (subj.allowed_class_types && subj.allowed_class_types.length > 0) {
-            if (!subj.allowed_class_types.includes(classTypeSelect.value)) {
-                classTypeSelect.value = subj.allowed_class_types[0];
+        const allowed = (subj.allowed_class_types && subj.allowed_class_types.length > 0)
+            ? subj.allowed_class_types
+            : ["Ma'ruza", "Amaliy"];
+
+        [classTypeSelect, modalClassTypeSelect].forEach(sel => {
+            Array.from(sel.options).forEach(opt => {
+                const isAllowed = allowed.includes(opt.value);
+                opt.hidden = !isAllowed;
+                opt.disabled = !isAllowed;
+            });
+            if (!allowed.includes(sel.value)) {
+                sel.value = allowed[0];
             }
-        }
-        modalClassTypeSelect.value = classTypeSelect.value;
+        });
     }
 
     function updateSelectedSubjectBanner() {
@@ -891,8 +899,8 @@
                 <span class="badge bg-primary ms-1">${cType}</span>
             </div>
             <div class="d-flex flex-wrap gap-3">
-                <span><i class="bi bi-easel me-1"></i><strong>Ma'ruza:</strong> ${subj.lecture_teacher}</span>
-                <span><i class="bi bi-laptop me-1"></i><strong>Amaliy:</strong> ${subj.practical_teacher}</span>
+                ${subj.lecture_teacher ? `<span><i class="bi bi-easel me-1"></i><strong>Ma'ruza:</strong> ${subj.lecture_teacher}</span>` : ''}
+                ${subj.practical_teacher ? `<span><i class="bi bi-laptop me-1"></i><strong>Amaliy:</strong> ${subj.practical_teacher}</span>` : ''}
             </div>
         `;
     }
@@ -1376,20 +1384,20 @@
                                 ${s.allowed_class_types.map(t => `<span class="badge bg-info text-dark">${t}</span>`).join('')}
                             </div>
                         </div>
-                        <div class="small text-muted mb-1">
+                        ${s.lecture_teacher ? `<div class="small text-muted mb-1">
                             <i class="bi bi-easel text-primary me-1"></i>Ma'ruza: <strong class="text-dark">${s.lecture_teacher}</strong>
-                        </div>
-                        <div class="small text-muted mb-3">
+                        </div>` : ''}
+                        ${s.practical_teacher ? `<div class="small text-muted mb-3">
                             <i class="bi bi-laptop text-success me-1"></i>Amaliy: <strong class="text-dark">${s.practical_teacher}</strong>
-                        </div>
+                        </div>` : '<div class="mb-3"></div>'}
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-primary w-100" onclick="selectSubjectAndType(${s.id}, 'Ma\\'ruza')">
+                        ${s.allowed_class_types.includes("Ma'ruza") ? `<button class="btn btn-sm btn-outline-primary w-100" onclick="selectSubjectAndType(${s.id}, 'Ma\\'ruza')">
                             Ma'ruza yo'qlama
-                        </button>
-                        <button class="btn btn-sm btn-outline-success w-100" onclick="selectSubjectAndType(${s.id}, 'Amaliy')">
+                        </button>` : ''}
+                        ${s.allowed_class_types.includes("Amaliy") ? `<button class="btn btn-sm btn-outline-success w-100" onclick="selectSubjectAndType(${s.id}, 'Amaliy')">
                             Amaliy yo'qlama
-                        </button>
+                        </button>` : ''}
                     </div>
                 </div>
             </div>
